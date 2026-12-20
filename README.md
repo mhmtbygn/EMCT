@@ -46,6 +46,7 @@ Use an empty output folder. Reduce `--workers` if memory is limited. The full st
 | `boundary_observability.py` | synthetic boundary readout | 624001 + 1000n + i; 920001 + 1000n + 20i + b; 4409 |
 | `external_validation.py`, `external_smoke.py`, `osf_curation.py` | pipeline for an external cohort (smoke test only) | 78502 + k; 61919 |
 | `extension_figures.py`, `boundary_figures.py` | figures of the design and readout analyses | none |
+| `fluid_pattern_figure.py` | speed slices and held-out pattern-model figure; per-mouse ratios are plane means, summarized by medians over mice | 4 (point jitter only) |
 
 Here n is the number of regions, i the participant index within the archive, k a replicate index and b a boundary configuration index. Re-running a script with the same seed and library versions regenerates its table; values can differ slightly across platforms and linear-algebra libraries. Laplacian pseudo-inverses are computed as (L + 11ᵀ/n)⁻¹ − 11ᵀ/n, which is exact for a connected graph.
 
