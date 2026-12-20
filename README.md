@@ -58,6 +58,10 @@ Here n is the number of regions, i the participant index within the archive, k a
 
 The identity checks verify the algebra and its implementation on random graphs. The structural analyses treat tractography graphs as abstract transport networks; no neural edge is identified with a fluid vessel. The speed-map analyses use scalar speed only and infer no direction, vorticity or circulation. The logic, latch and design outputs are simulations of model systems and are not observations of brain tissue.
 
+## Authors
+
+Turker Tuncer and Sengul Dogan (Firat University) and Mehmet Baygin (Erzurum Technical University). Correspondence: Sengul Dogan.
+
 ## License
 
 MIT; see `LICENSE`. Citation metadata are in `CITATION.cff`.
