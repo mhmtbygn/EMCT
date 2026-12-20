@@ -30,7 +30,8 @@ Use an empty output folder. Reduce `--workers` if memory is limited. The full st
 
 | Script | Writes | Seed |
 |---|---|---|
-| `theory.py` | identity and rank tests, counterexamples, compliance, adaptive motif, memory trace, logic, stability | 61731 |
+| `theory.py` | identity and rank tests (including zero-source local rank), counterexamples, compliance, adaptive motif, memory trace, logic with single-output and joint full-adder errors, stability | 61731 |
+| `adaptive_fixed_points.py` | fixed-point enumeration and stability of the floor-corrected adaptive motif | none (deterministic) |
 | `structural.py` | participant statistics, four null families, ablation | 87321 + 1000n + i |
 | `null_sensitivity.py` | long-chain diagnostics of the strength-preserving null | 7523 + 1000n + i |
 | `probe_geometry.py` | participation ranks of source patterns | 49024 + 1000n + i |

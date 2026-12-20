@@ -34,6 +34,7 @@ def main():
     run('probe_geometry.py','--data',g,'--out',result)
     run('fluid.py','--data',s,'--out',result)
     run('theory.py','--out',result)
+    run('adaptive_fixed_points.py','--out',result)
     run('sequential.py','--out',result)
     run('summarize.py','--results',result,'--data',s,'--figures',figures)
     run('active_design.py','--data',g,'--out',result,'--workers',a.workers)

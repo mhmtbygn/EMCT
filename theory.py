@@ -35,13 +35,15 @@ def main():
   ar=adj.copy()
   for u,v in edges[S]:ar[u,v]=ar[v,u]=0
   pr=len(S)+1-connected_components(ar,directed=False)[0];rank=np.linalg.matrix_rank(Pi[:,S],tol=1e-8);jsrank=np.linalg.matrix_rank(J,tol=1e-8)
+  # Passive drive with zero nodal sources gives zero flow and a zero local rank.
+  zrank=np.linalg.matrix_rank(Pi[:,S]*qsolve(B,g,np.zeros(n),np.zeros(m))[S],tol=1e-8)
   vec=rng.normal(size=m);z=Pi@vec;grad=vec-z;energy=lambda v:np.dot(v/g,v)
   # Independent noise readout; correct whitened subspace basis.
   U=null_space(B*np.sqrt(g));M=rng.normal(size=(3,m));K=(M*np.sqrt(g))@U;lam=np.linalg.eigvalsh(K@K.T).max();rread=np.linalg.matrix_rank(K) if K.size else 0;power=1.
   # feasible isotropic input covariance, not necessarily capacity maximizing
   MI=.5*np.linalg.slogdet(np.eye(3)+K@K.T*power/U.shape[1])[1]/np.log(2) if U.shape[1] else 0.
   bound=.5*rread*np.log2(1+lam*power/rread) if rread else 0.
-  tests.append(dict(trial=k+1,n=n,m=m,actuated=len(S),predicted_rank=pr,rank=rank,source_rank=jsrank,zero_source_rank=0,one_edge_relerr=np.linalg.norm(actual-pred)/max(np.linalg.norm(q),1e-10),multi_relerr=np.linalg.norm(act-multi)/max(np.linalg.norm(q),1e-10),one_edge_signal=np.linalg.norm(actual),multi_signal=np.linalg.norm(act),passive_residual=np.linalg.norm(Pi@q0),pump_residual=np.linalg.norm(Pi@q-Pi@(g*f)),energy_error=abs(energy(vec)-energy(z)-energy(grad))/energy(vec),divergence_error=np.linalg.norm(B@multi),capacity_example=MI,capacity_bound=bound))
+  tests.append(dict(trial=k+1,n=n,m=m,actuated=len(S),predicted_rank=pr,rank=rank,source_rank=jsrank,zero_source_rank=zrank,one_edge_relerr=np.linalg.norm(actual-pred)/max(np.linalg.norm(q),1e-10),multi_relerr=np.linalg.norm(act-multi)/max(np.linalg.norm(q),1e-10),one_edge_signal=np.linalg.norm(actual),multi_signal=np.linalg.norm(act),passive_residual=np.linalg.norm(Pi@q0),pump_residual=np.linalg.norm(Pi@q-Pi@(g*f)),energy_error=abs(energy(vec)-energy(z)-energy(grad))/energy(vec),divergence_error=np.linalg.norm(B@multi),capacity_example=MI,capacity_bound=bound))
  d=pd.DataFrame(tests);assert (d['rank']==d.predicted_rank).all() and (d.source_rank==d.predicted_rank).all() and (d.capacity_example<=d.capacity_bound+1e-10).all();d.to_csv(a.out/'theorem_tests.csv',index=False)
  # Compliance: same forcing, matched reversal, settle transients on zero-mean pressure manifold.
  B=incidence(4,[(0,1),(1,2),(2,3),(3,0),(0,2)]);s=np.array([1.,.4,-.8,-.6]);pump=[]
@@ -105,12 +107,18 @@ def main():
    w=np.clip((x+y)/2+rng.uniform(-noise,noise,N),0,1);z=w+(rng.uniform(0,1,N)-w)*np.exp(-5);des=expit(25*(.725-z));return des+(rng.uniform(0,1,N)-des)*np.exp(-5)
   aa,bb,cc=inp.T;t=nand(aa,bb);x=nand(nand(aa,t),nand(bb,t));t2=nand(x,cc);ss=nand(nand(x,t2),nand(cc,t2));carry=nand(t,t2)
   ex=[1-(bits[:,0]&bits[:,1]),bits[:,0]^bits[:,1],bits.sum(1)%2,bits.sum(1)//2]
+  # Joint full-adder error: a trial fails when SUM or CARRY leaves its band.
+  okS=np.where(ex[2]==1,ss>=.9,ss<=.1);okC=np.where(ex[3]==1,carry>=.9,carry<=.1)
+  rows.append(dict(noise=noise,operation='ADDER_ANY',n=N,errors=int((~(okS&okC)).sum()),error_rate=(~(okS&okC)).mean(),min_high=np.nan,max_low=np.nan))
   for fn,y,expected in zip(['NAND','XOR','SUM','CARRY'],[t,x,ss,carry],ex):
    ok=np.where(expected==1,y>=.9,y<=.1)
    rows.append(dict(noise=noise,operation=fn,n=N,errors=int((~ok).sum()),error_rate=(~ok).mean(),min_high=y[expected==1].min(),max_low=y[expected==0].max()))
  pd.DataFrame(rows).to_csv(a.out/'logic.csv',index=False)
- # Additional exact counterexamples required by the revised mathematical scope.
- C0=np.array([[1.,-1,0],[0,1,-1],[-1,0,1]]);g=np.array([1.,4,9]);M=np.array([[2.,-1,0]]);U=null_space(C0*np.sqrt(g));true_gain=float(np.linalg.norm((M*np.sqrt(g))@U)**2);wrong=float(np.linalg.norm((M*np.sqrt(g))@null_space(C0))**2)
- pd.DataFrame([dict(counterexample='wrong_capacity_subspace',wrong_gain=wrong,correct_gain=true_gain),dict(counterexample='zero_source_zero_jacobian',wrong_gain=1,correct_gain=0)]).to_csv(a.out/'counterexamples.csv',index=False)
+ # Exact counterexamples: capacity subspace and source dependence of the local rank.
+ C0=np.array([[1.,-1,0],[0,1,-1],[-1,0,1]]);_,Pt=proj(C0,np.array([1.,4,9]));topo=np.linalg.matrix_rank(Pt[:,[0]],tol=1e-8)
+ zero_rank=np.linalg.matrix_rank(Pt[:,[0]]*qsolve(C0,np.array([1.,4,9]),np.zeros(3),np.zeros(3))[0],tol=1e-8)
+ dip_rank=np.linalg.matrix_rank(Pt[:,[0]]*qsolve(C0,np.array([1.,4,9]),np.array([1.,-1,0]),np.zeros(3))[0],tol=1e-8)
+ g=np.array([1.,4,9]);M=np.array([[2.,-1,0]]);U=null_space(C0*np.sqrt(g));true_gain=float(np.linalg.norm((M*np.sqrt(g))@U)**2);wrong=float(np.linalg.norm((M*np.sqrt(g))@null_space(C0))**2)
+ pd.DataFrame([dict(counterexample='wrong_capacity_subspace',wrong_gain=wrong,correct_gain=true_gain),dict(counterexample='zero_source_zero_jacobian',wrong_gain=topo,correct_gain=zero_rank),dict(counterexample='dipole_restores_rank',wrong_gain=topo,correct_gain=dip_rank)]).to_csv(a.out/'counterexamples.csv',index=False)
  print('theory checks',len(d),'max errors',d[['one_edge_relerr','multi_relerr','passive_residual','pump_residual']].max().to_dict(),flush=True)
 if __name__=='__main__':main()
