@@ -1,6 +1,6 @@
 # EMCT: flow-network, connectome and speed-map analysis code
 
-This repository contains the Python code that checks the flow-network identities of the Electrofluidic Motif Connectome Theory (EMCT) and runs its structural, fluid-speed and synthetic analyses. The code reads two public archives and writes every result table and figure from them. No data are distributed here.
+This repository contains the Python code that checks the flow-network identities of the Electrofluidic Motif Connectome Theory (EMCT) and runs its structural, fluid-speed and synthetic analyses. The code reads two public archives and writes every result table and figure from them. The input archives are not redistributed; the result tables and figures of the reported run are included in `results/` and `figures/`.
 
 ## Inputs
 
@@ -49,6 +49,10 @@ Use an empty output folder. Reduce `--workers` if memory is limited. The full st
 | `fluid_pattern_figure.py` | speed slices and held-out pattern-model figure; per-mouse ratios are plane means, summarized by medians over mice | 4 (point jitter only) |
 
 Here n is the number of regions, i the participant index within the archive, k a replicate index and b a boundary configuration index. Re-running a script with the same seed and library versions regenerates its table; values can differ slightly across platforms and linear-algebra libraries. Laplacian pseudo-inverses are computed as (L + 11ᵀ/n)⁻¹ − 11ᵀ/n, which is exact for a connected graph.
+
+## Stored results
+
+`results/` holds the CSV tables written by the reported run, and `figures/` the figures drawn from them, under the names that the scripts use. A fresh run with `run_all.py` writes the same files into a new output folder, so the stored copies can be compared with a reproduction. `SHA256SUMS.txt` lists the checksum of every stored file. `figures/fluid_pattern_panels.png` was drawn with `--slice-image`, using a prepared image of the speed slices in place of the NIfTI maps.
 
 ## Scope
 

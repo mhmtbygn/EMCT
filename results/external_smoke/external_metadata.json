@@ -1,0 +1,8 @@
+{
+  "source": "HCP original supplied archive; three subjects; NOT external",
+  "sha256": "5918a61be0a6311c0b0224a1821e78b65696dc700b8f7519dee62a26c8988661",
+  "smoke_test": true,
+  "length_control": true,
+  "n_input": 3,
+  "note": "Independence must be verified by investigator; finite nulls are not proven stationary. No automatic biological claim."
+}

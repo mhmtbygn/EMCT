@@ -2,13 +2,10 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .venv/
-results/
 archived/
-figures*/
 manuscript_source/
 reproduced/
 *.docx
-*.png
 *.pdf
 *.pkl
 *.zip

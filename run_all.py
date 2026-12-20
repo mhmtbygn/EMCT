@@ -46,5 +46,5 @@ def main():
     run('boundary_observability.py','--data',g,'--out',result,'--workers',a.workers)
     run('copula_validation.py','--data',s,'--out',result)
     run('boundary_figures.py','--results',result,'--figures',figures)
-    run('fluid_pattern_figure.py','--results',result,'--data',s,'--out',figures/'fluid_patterns.png')
+    run('fluid_pattern_figure.py','--results',result,'--data',s,'--out',figures/'fluid_pattern_panels.png')
 if __name__=='__main__':main()

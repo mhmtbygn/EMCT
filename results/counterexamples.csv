@@ -1,0 +1,4 @@
+counterexample,wrong_gain,correct_gain
+wrong_capacity_subspace,1.9721522630525295e-31,0.7346938775510198
+zero_source_zero_jacobian,1.0,0.0
+dipole_restores_rank,1.0,1.0
