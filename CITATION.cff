@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "EMCT: flow-network, connectome and speed-map analysis code"
+type: software
+authors:
+  - family-names: Tuncer
+    given-names: Turker
+    affiliation: "Department of Digital Forensics Engineering, Technology Faculty, Firat University, Elazig, Turkiye"
+    orcid: "https://orcid.org/0000-0002-5126-6445"
+repository-code: "https://github.com/mhmtbygn/EMCT"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-20"
